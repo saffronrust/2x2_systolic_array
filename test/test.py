@@ -2,7 +2,7 @@ import os
 import random
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import RisingEdge, Timer
+from cocotb.triggers import RisingEdge, Timer, ClockCycles
 
 
 async def reset_dut(dut):
@@ -174,30 +174,51 @@ async def test_lbist(dut):
 @cocotb.test()
 async def test_ring_oscillator(dut):
     if os.environ.get("GATES") == "yes":
-        dut._log.info("Skipping ring oscillator toggle test in zero-delay gate-level sim")
+        dut._log.info("Skipping RO toggle count in gate-level sim (full 16-bit divider)")
         return
 
-    cocotb.start_soon(Clock(dut.clk, 20, unit="ns").start())
-    await reset_dut(dut)
+    clock = Clock(dut.clk, 10, unit="ns")
+    cocotb.start_soon(clock.start())
 
-    # Off by default -> ro_out (uio_out[5]) must be 0
-    assert ((int(dut.uio_out.value) >> 5) & 1) == 0, "Expected ro_out=0 when ro_en=0"
+    # Reset
+    dut.ena.value = 1
+    dut.ui_in.value = 0
+    dut.uio_in.value = 0
+    dut.rst_n.value = 0
+    await ClockCycles(dut.clk, 5)
+    dut.rst_n.value = 1
+    await ClockCycles(dut.clk, 2)
 
-    # Enable ring oscillator (uio_in[4] = 1) and check for transitions
-    dut.uio_in.value = 0b0001_0000
-    transitions = 0
-    prev = (int(dut.uio_out.value) >> 5) & 1
-    for _ in range(2000):
-        await Timer(1, unit="ns")
-        cur = (int(dut.uio_out.value) >> 5) & 1
-        if cur != prev:
-            transitions += 1
-            prev = cur
+    async def count_ro_transitions(uio_val, cycles=200):
+        dut.uio_in.value = uio_val
+        prev = (int(dut.uio_out.value) >> 5) & 1
+        transitions = 0
+        for _ in range(cycles):
+            await RisingEdge(dut.clk)
+            cur = (int(dut.uio_out.value) >> 5) & 1
+            if cur != prev:
+                transitions += 1
+                prev = cur
+        return transitions
 
-    dut._log.info(f"Ring oscillator transitions observed: {transitions}")
-    assert transitions >= 2, f"Ring oscillator did not toggle (transitions={transitions})"
+    # 1. Inverter RO (ro_en=1, ro_sel=2'b00 -> 0b0001_0000)
+    inv_trans = await count_ro_transitions(0b0001_0000)
+    dut._log.info(f"Inverter RO transitions: {inv_trans}")
 
-    # Turn back off
+    # 2. NAND2 RO (ro_en=1, ro_sel=2'b10 -> 0b1001_0000)
+    nand_trans = await count_ro_transitions(0b1001_0000)
+    dut._log.info(f"NAND2 RO transitions: {nand_trans}")
+
+    # 3. NOR2 RO (ro_en=1, ro_sel=2'b01 -> 0b0101_0000)
+    nor_trans = await count_ro_transitions(0b0101_0000)
+    dut._log.info(f"NOR2 RO transitions: {nor_trans}")
+
+    assert inv_trans > nand_trans > nor_trans >= 2, (
+        f"Expected INV ({inv_trans}) > NAND2 ({nand_trans}) > NOR2 ({nor_trans}) >= 2"
+    )
+
+    # 4. Turn off RO and verify it stops toggling
     dut.uio_in.value = 0b0000_0000
-    await Timer(5, unit="ns")
-    assert ((int(dut.uio_out.value) >> 5) & 1) == 0, "Expected ro_out=0 after disabling ro_en"
+    await ClockCycles(dut.clk, 2)
+    off_trans = await count_ro_transitions(0b0000_0000, cycles=20)
+    assert off_trans == 0, f"RO kept toggling while disabled (transitions={off_trans})"

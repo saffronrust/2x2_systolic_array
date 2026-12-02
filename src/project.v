@@ -49,7 +49,9 @@ module tt_um_systolic_array (
     );
 
     ring_osc u_ro (
-        .ro_en  (ro_en),
+        .ro_en  (uio_in[4]),
+        .ro_sel (uio_in[7:6]),
+        .rst_n  (rst_n),
         .ro_out (ro_out)
     );
 
@@ -61,5 +63,5 @@ module tt_um_systolic_array (
     assign uio_oe  = 8'b0010_1000;
     assign uio_out = {2'b00, ro_out, 1'b0, bist_done, 3'b000};
 
-    wire _unused = &{ena, uio_in[7:5], uio_in[3], 1'b0};
+    wire _unused = &{ena, uio_in[5], uio_in[3], 1'b0};
 endmodule

@@ -48,9 +48,9 @@ module ring_osc (
     generate
         for (i = 0; i < STAGES - 1; i = i + 1) begin : gen_nor
             `ifndef SYNTHESIS
-                assign #1 nor_s[i+1] = ~(nor_s[i] | ~en_nor);
+                assign #1 nor_s[i+1] = ~(nor_s[i] | ~rst_n);
             `else
-                assign nor_s[i+1] = ~(nor_s[i] | ~en_nor);
+                assign nor_s[i+1] = ~(nor_s[i] | ~rst_n);
             `endif
         end
     endgenerate

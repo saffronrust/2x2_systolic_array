@@ -50,8 +50,8 @@ pinout:
   uio[3]: "bist_done (out)"
   uio[4]: "ro_en (in)"
   uio[5]: "ro_out (out)"
-  uio[6]: "ro_sel (in: 0=INV, 1=NOR2)"
-  uio[7]: ""
+  uio[6]: "ro_sel[0] (in)"
+  uio[7]: "ro_sel[1] (in: 00=INV, 01=NOR2, 10=NAND2)"
 
 # Do not change!
 yaml_version: 6

@@ -189,7 +189,7 @@ async def test_ring_oscillator(dut):
     dut.rst_n.value = 1
     await ClockCycles(dut.clk, 2)
 
-    async def count_ro_transitions(uio_val, cycles=100):
+    async def count_ro_transitions(uio_val, cycles=200):
         dut.uio_in.value = uio_val
         prev = (int(dut.uio_out.value) >> 5) & 1
         transitions = 0
@@ -201,17 +201,23 @@ async def test_ring_oscillator(dut):
                 prev = cur
         return transitions
 
-    # 1. Test Inverter RO (ro_en=1, ro_sel=0 -> 0b0001_0000)
+    # 1. Inverter RO (ro_en=1, ro_sel=2'b00 -> 0b0001_0000)
     inv_trans = await count_ro_transitions(0b0001_0000)
     dut._log.info(f"Inverter RO transitions: {inv_trans}")
-    assert inv_trans >= 2, f"Inverter RO did not toggle (transitions={inv_trans})"
 
-    # 2. Test NOR2 RO (ro_en=1, ro_sel=1 -> 0b0101_0000)
+    # 2. NAND2 RO (ro_en=1, ro_sel=2'b10 -> 0b1001_0000)
+    nand_trans = await count_ro_transitions(0b1001_0000)
+    dut._log.info(f"NAND2 RO transitions: {nand_trans}")
+
+    # 3. NOR2 RO (ro_en=1, ro_sel=2'b01 -> 0b0101_0000)
     nor_trans = await count_ro_transitions(0b0101_0000)
     dut._log.info(f"NOR2 RO transitions: {nor_trans}")
-    assert nor_trans >= 2, f"NOR2 RO did not toggle (transitions={nor_trans})"
 
-    # 3. Turn off RO and verify it stops toggling
+    assert inv_trans > nand_trans > nor_trans >= 2, (
+        f"Expected INV ({inv_trans}) > NAND2 ({nand_trans}) > NOR2 ({nor_trans}) >= 2"
+    )
+
+    # 4. Turn off RO and verify it stops toggling
     dut.uio_in.value = 0b0000_0000
     await ClockCycles(dut.clk, 2)
     off_trans = await count_ro_transitions(0b0000_0000, cycles=20)

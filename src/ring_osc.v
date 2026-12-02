@@ -16,7 +16,7 @@ module ring_osc (
     // -------------------------------------------------------------------------
     (* keep = "true" *) wire [STAGES-1:0] inv_s;
 
-    `ifdef COCOTB_SIM
+    `ifndef SYNTHESIS
         assign #1 inv_s[0] = en_inv ? ~inv_s[STAGES-1] : 1'b0;
     `else
         assign inv_s[0] = en_inv & ~inv_s[STAGES-1];
@@ -25,7 +25,7 @@ module ring_osc (
     genvar i;
     generate
         for (i = 0; i < STAGES - 1; i = i + 1) begin : gen_inv
-            `ifdef COCOTB_SIM
+            `ifndef SYNTHESIS
                 assign #1 inv_s[i+1] = ~inv_s[i];
             `else
                 assign inv_s[i+1] = ~inv_s[i];
@@ -39,7 +39,7 @@ module ring_osc (
     // -------------------------------------------------------------------------
     (* keep = "true" *) wire [STAGES-1:0] nor_s;
 
-    `ifdef COCOTB_SIM
+    `ifndef SYNTHESIS
         assign #1 nor_s[0] = ~(nor_s[STAGES-1] | ~en_nor);
     `else
         assign nor_s[0] = ~(nor_s[STAGES-1] | ~en_nor);
@@ -47,7 +47,7 @@ module ring_osc (
 
     generate
         for (i = 0; i < STAGES - 1; i = i + 1) begin : gen_nor
-            `ifdef COCOTB_SIM
+            `ifndef SYNTHESIS
                 assign #1 nor_s[i+1] = ~(nor_s[i] | ~en_nor);
             `else
                 assign nor_s[i+1] = ~(nor_s[i] | ~en_nor);
@@ -68,7 +68,7 @@ module ring_osc (
             div_cnt <= div_cnt + 16'd1;
     end
 
-    `ifdef COCOTB_SIM
+    `ifndef SYNTHESIS
         assign ro_out = div_cnt[2];   // Fast tap for ~2 us cocotb simulation
     `else
         assign ro_out = div_cnt[15];  // Divide by 65,536 for real silicon

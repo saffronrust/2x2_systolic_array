@@ -10,18 +10,20 @@ module simple_pe (
     output reg  [7:0] psum_out
 );
     reg [3:0] weight;
+    wire [7:0] prod = a_in * weight;
 
-    always @(posedge clk) begin
+    always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            weight   <= 4'd0;
-            a_out    <= 4'd0;
-            psum_out <= 8'd0;
+            weight   <= 4'b0;
+            a_out    <= 4'b0;
+            psum_out <= 8'b0;
         end else if (load_weight) begin
             weight   <= a_in;
-            a_out    <= a_in;  // Pass incoming weight immediately to the right
+            a_out    <= a_in;
+            psum_out <= 8'b0;
         end else begin
             a_out    <= a_in;
-            psum_out <= psum_in + (a_in * weight);
+            psum_out <= psum_in + prod;
         end
     end
 endmodule

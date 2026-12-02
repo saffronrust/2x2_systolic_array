@@ -32,8 +32,8 @@ A 31-stage inverting ring oscillator (30 inverters + 1 gating NAND2) is included
 ### 2. At-Speed Logic BIST ($F_{max}$ Characterization)
 1. Set `bist_en = 1` (`uio_in[2] = 1`) and `col_select = 0` (`uio_in[1] = 0`).
 2. Run the project clock for at least 1,024 cycles until `bist_done` (`uio_out[3]`) goes high.
-3. Read the low signature byte from `uo_out[7:0]`, set `col_select = 1`, and read the high signature byte.
-4. Compare the 16-bit signature against the golden value logged by `test/test.py`. Step the demo board clock frequency upward until the signature mismatches to find silicon $F_{max}$.
+3. Read the low signature byte from `uo_out[7:0]` (expected: **`0x27`**), set `col_select = 1`, and read the high signature byte (expected: **`0xB8`**).
+4. Verify the combined 16-bit signature matches the golden value **`0xB827`**. Step the demo board clock frequency upward until the signature diverges from `0xB827` to find silicon $F_{max}$.
 
 ### 3. Ring Oscillator Measurement
 1. Set `ro_en = 1` (`uio_in[4] = 1`).

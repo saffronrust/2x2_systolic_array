@@ -1,42 +1,73 @@
 `default_nettype none
 
-module ring_osc #(
-    parameter integer INV_STAGES = 30 // 30 inverters + 1 gating NAND = 31 stages
-) (
+module ring_osc (
     input  wire ro_en,
-    output wire ro_out
+    input  wire ro_sel,  // 0: 31-stage Inverter RO, 1: 31-stage NOR2 RO (PMOS-limited)
+    input  wire rst_n,
+    output wire ro_out   // Divided by 2^16 (65,536)
 );
-`ifdef SYNTHESIS
-    localparam integer DIV_BITS = 16;
-`else
-    localparam integer DIV_BITS = 4;
-`endif
+    localparam STAGES = 31;
 
-    /* verilator lint_off UNOPTFLAT */
-    (* keep = "true" *) wire [INV_STAGES:0] chain;
+    wire en_inv = ro_en & ~ro_sel;
+    wire en_nor = ro_en &  ro_sel;
 
-    assign chain[0] = ~(ro_en & chain[INV_STAGES]);
+    // -------------------------------------------------------------------------
+    // RO 0: 31-stage Inverter Ring Oscillator (Baseline)
+    // -------------------------------------------------------------------------
+    (* keep = "true" *) wire [STAGES:0] inv_s;
+
+    `ifdef SIM
+        assign #1 inv_s[0] = en_inv ? ~inv_s[STAGES] : 1'b0;
+    `else
+        assign inv_s[0] = en_inv & ~inv_s[STAGES];
+    `endif
 
     genvar i;
     generate
-        for (i = 0; i < INV_STAGES; i = i + 1) begin : gen_inv
-`ifdef SYNTHESIS
-            assign chain[i + 1] = ~chain[i];
-`else
-            assign #1 chain[i + 1] = ~chain[i];
-`endif
+        for (i = 0; i < STAGES; i = i + 1) begin : gen_inv
+            `ifdef SIM
+                assign #1 inv_s[i+1] = ~inv_s[i];
+            `else
+                assign inv_s[i+1] = ~inv_s[i];
+            `endif
         end
     endgenerate
-    /* verilator lint_on UNOPTFLAT */
 
-    reg [DIV_BITS-1:0] div_cnt;
+    // -------------------------------------------------------------------------
+    // RO 1: 31-stage NOR2 Ring Oscillator (PMOS-limited)
+    // Gating every stage with ~en_nor forces real NOR2 cells in Yosys
+    // -------------------------------------------------------------------------
+    (* keep = "true" *) wire [STAGES:0] nor_s;
 
-    always @(posedge chain[0] or negedge ro_en) begin
-        if (!ro_en)
-            div_cnt <= {DIV_BITS{1'b0}};
+    `ifdef SIM
+        assign #1 nor_s[0] = ~(nor_s[STAGES] | ~en_nor);
+    `else
+        assign nor_s[0] = ~(nor_s[STAGES] | ~en_nor);
+    `endif
+
+    generate
+        for (i = 0; i < STAGES; i = i + 1) begin : gen_nor
+            `ifdef SIM
+                assign #1 nor_s[i+1] = ~(nor_s[i] | ~en_nor);
+            `else
+                assign nor_s[i+1] = ~(nor_s[i] | ~en_nor);
+            `endif
+        end
+    endgenerate
+
+    // -------------------------------------------------------------------------
+    // Mux selected oscillator into shared 16-bit binary divider
+    // -------------------------------------------------------------------------
+    wire ro_clk = ro_sel ? nor_s[STAGES] : inv_s[STAGES];
+
+    reg [15:0] div_cnt;
+    always @(posedge ro_clk or negedge rst_n) begin
+        if (!rst_n)
+            div_cnt <= 16'd0;
         else
-            div_cnt <= div_cnt + {{(DIV_BITS-1){1'b0}}, 1'b1};
+            div_cnt <= div_cnt + 16'd1;
     end
 
-    assign ro_out = div_cnt[DIV_BITS-1];
+    assign ro_out = div_cnt[15];
+
 endmodule

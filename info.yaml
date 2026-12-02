@@ -26,23 +26,23 @@ project:
 # The pinout of your project. Leave unused pins blank. DO NOT delete or add any pins.
 # This section is for the datasheet/website. Use descriptive names (e.g., RX, TX, MOSI, SCL, SEG_A, etc.).
 pinout:
-  ui[0]: "a_row0[0]"
-  ui[1]: "a_row0[1]"
-  ui[2]: "a_row0[2]"
-  ui[3]: "a_row0[3]"
-  ui[4]: "a_row1[0]"
-  ui[5]: "a_row1[1]"
-  ui[6]: "a_row1[2]"
-  ui[7]: "a_row1[3]"
+  ui[0]: "a_row0[0] / w_row0[0]"
+  ui[1]: "a_row0[1] / w_row0[1]"
+  ui[2]: "a_row0[2] / w_row0[2]"
+  ui[3]: "a_row0[3] / w_row0[3]"
+  ui[4]: "a_row1[0] / w_row1[0]"
+  ui[5]: "a_row1[1] / w_row1[1]"
+  ui[6]: "a_row1[2] / w_row1[2]"
+  ui[7]: "a_row1[3] / w_row1[3]"
 
-  uo[0]: "result[0]"
-  uo[1]: "result[1]"
-  uo[2]: "result[2]"
-  uo[3]: "result[3]"
-  uo[4]: "result[4]"
-  uo[5]: "result[5]"
-  uo[6]: "result[6]"
-  uo[7]: "result[7]"
+  uo[0]: "c_out[0] / bist_sig[0/8]"
+  uo[1]: "c_out[1] / bist_sig[1/9]"
+  uo[2]: "c_out[2] / bist_sig[2/10]"
+  uo[3]: "c_out[3] / bist_sig[3/11]"
+  uo[4]: "c_out[4] / bist_sig[4/12]"
+  uo[5]: "c_out[5] / bist_sig[5/13]"
+  uo[6]: "c_out[6] / bist_sig[6/14]"
+  uo[7]: "c_out[7] / bist_sig[7/15]"
 
   uio[0]: "load_weight (in)"
   uio[1]: "col_select (in)"
@@ -50,7 +50,7 @@ pinout:
   uio[3]: "bist_done (out)"
   uio[4]: "ro_en (in)"
   uio[5]: "ro_out (out)"
-  uio[6]: ""
+  uio[6]: "ro_sel (in: 0=INV, 1=NOR2)"
   uio[7]: ""
 
 # Do not change!

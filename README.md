@@ -68,7 +68,7 @@ The testbench verifies:
 2. **Max-value boundary:** All `8`s × all `15`s = `240` (no 8-bit overflow).
 3. **Back-to-back runs without reset:** Max-value matrix immediately followed by an all-zero matrix.
 4. **20 randomized 2×2 matrices:** Fixed seed (`42`) for reproducible CI runs.
-5. **Logic BIST:** Runs 1,024 cycles, checks `bist_done`, and matches the hardware MISR signature against a bit-exact Python golden model (prints the golden `0xXXXX` signature for silicon bring-up).
+5. **Logic BIST:** Runs 1,024 cycles, checks `bist_done`, and matches the hardware MISR signature against a bit-exact Python golden model (prints the golden `0xB827` signature for silicon bring-up).
 6. **Ring Oscillator:** Verifies `ro_out` stays `0` when disabled and toggles cleanly when `ro_en = 1` (skipped in zero-delay gate-level simulation).
 
 ## Silicon Bring-Up Plan

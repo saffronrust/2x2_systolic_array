@@ -31,7 +31,7 @@ module tt_um_systolic_array (
     wire [7:0] c_col1_out;
 
     // 2x2 INT4 Weight-Stationary Systolic Array
-    systolic_array u_sa (
+    systolic_2x2 u_sa (
         .clk         (clk),
         .rst_n       (rst_n),
         .load_weight (sa_load_weight),

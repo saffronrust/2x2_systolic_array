@@ -6,10 +6,10 @@ module ring_osc #(
     input  wire ro_en,
     output wire ro_out
 );
-`ifdef COCOTB_SIM
-    localparam integer DIV_BITS = 4;
-`else
+`ifdef SYNTHESIS
     localparam integer DIV_BITS = 16;
+`else
+    localparam integer DIV_BITS = 4;
 `endif
 
     /* verilator lint_off UNOPTFLAT */
@@ -20,10 +20,10 @@ module ring_osc #(
     genvar i;
     generate
         for (i = 0; i < INV_STAGES; i = i + 1) begin : gen_inv
-`ifdef COCOTB_SIM
-            assign #1 chain[i + 1] = ~chain[i];
-`else
+`ifdef SYNTHESIS
             assign chain[i + 1] = ~chain[i];
+`else
+            assign #1 chain[i + 1] = ~chain[i];
 `endif
         end
     endgenerate

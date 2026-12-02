@@ -49,7 +49,7 @@ module tt_um_systolic_array (
     );
 
     ring_osc u_ro (
-        .ro_en  (uio_in[4]),
+        .ro_en  (ro_en),
         .ro_sel (uio_in[7:6]),
         .rst_n  (rst_n),
         .ro_out (ro_out)

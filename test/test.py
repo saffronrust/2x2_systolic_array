@@ -2,7 +2,7 @@ import os
 import random
 import cocotb
 from cocotb.clock import Clock
-from cocotb.triggers import RisingEdge, Timer
+from cocotb.triggers import RisingEdge, Timer, ClockCycles
 
 
 async def reset_dut(dut):
@@ -177,7 +177,7 @@ async def test_ring_oscillator(dut):
         dut._log.info("Skipping RO toggle count in gate-level sim (full 16-bit divider)")
         return
 
-    clock = Clock(dut.clk, 10, units="ns")
+    clock = Clock(dut.clk, 10, unit="ns")
     cocotb.start_soon(clock.start())
 
     # Reset

@@ -25,7 +25,12 @@ module lbist (
     wire [15:0] misr_next = {1'b0, misr[15:1]} ^ (misr[0] ? 16'hB400 : 16'h0000) ^ {col1_out, col0_out};
 
     always @(posedge clk or negedge rst_n) begin
-        if (!rst_n || !bist_en) begin
+        if (!rst_n) begin
+            lfsr      <= 16'hACE1;
+            misr      <= 16'h0000;
+            cycle_cnt <= 10'd0;
+            bist_done <= 1'b0;
+        end else if (!bist_en) begin
             lfsr      <= 16'hACE1;
             misr      <= 16'h0000;
             cycle_cnt <= 10'd0;

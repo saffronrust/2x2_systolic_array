@@ -2,7 +2,7 @@
 
 # 2×2 INT4 Weight-Stationary Systolic Array (Tiny Tapeout)
 
-A **2×2 Weight-Stationary Systolic Array** ASIC designed in Verilog for [Tiny Tapeout](https://tinytapeout.com), capable of 4-bit unsigned integer (`INT4`) matrix multiplication (`C = A × W`) with 8-bit accumulation inside a single `1x1` tile.
+A **2×2 unsigned INT4 weight-stationary systolic array** ASIC designed in Verilog for **Tiny Tapeout GF 26f** (GlobalFoundries 180 nm, `1×1` tile), complete with on-chip **Logic BIST** for at-speed $F_{max}$ testing and a **31-stage Ring Oscillator** for silicon characterization.
 
 ## Architecture Overview
 
@@ -40,7 +40,7 @@ An interactive, cycle-by-cycle visualizer of this 2×2 systolic array is include
 ```text
 ├── docs/
 │   ├── info.md                                # Tiny Tapeout project documentation
-│   └── 2x2 Systolic Array Visualisation.html  # Interactive cycle-by-cycle visualizer
+│   └── visualisation.html                     # Interactive cycle-by-cycle visualizer
 ├── src/
 │   ├── lbist.v                                # 16-bit LFSR + MISR Logic BIST engine
 │   ├── project.v                              # Top-level Tiny Tapeout wrapper (tt_um_systolic_array)
@@ -50,11 +50,11 @@ An interactive, cycle-by-cycle visualizer of this 2×2 systolic array is include
 ├── test/
 │   ├── Makefile                               # Simulation build rules
 │   ├── tb.v                                   # Verilog testbench wrapper
-│   └── test.py                                # # cocotb test suite (systolic, LBIST, ring oscillator)
+│   └── test.py                                # cocotb test suite (systolic, LBIST, ring oscillator)
 └── info.yaml                                  # Tiny Tapeout shuttle configuration
 ```
 
-## Running the Simulation
+## Verification
 
 Run the `cocotb` test suite locally inside `test/`:
 

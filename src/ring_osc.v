@@ -13,14 +13,18 @@ module ring_osc (
     wire en_nand = ro_en & (ro_sel == 2'b10);
 
     // -------------------------------------------------------------------------
-    // RO 0: 31-stage Inverter Ring Oscillator (Baseline)
+    // RO 0: 31-stage Inverter Ring Oscillator (clkinv_1)
     // -------------------------------------------------------------------------
     (* keep = "true" *) wire [STAGES-1:0] inv_s;
 
     `ifndef SYNTHESIS
         assign #1 inv_s[0] = en_inv ? ~inv_s[STAGES-1] : 1'b0;
     `else
-        assign inv_s[0] = en_inv & ~inv_s[STAGES-1];
+        (* keep = "true" *) gf180mcu_fd_sc_mcu7t5v0__nand2_1 u_inv_fb (
+            .A1 (inv_s[STAGES-1]),
+            .A2 (en_inv),
+            .ZN (inv_s[0])
+        );
     `endif
 
     genvar i;
@@ -29,21 +33,28 @@ module ring_osc (
             `ifndef SYNTHESIS
                 assign #1 inv_s[i+1] = ~inv_s[i];
             `else
-                assign inv_s[i+1] = ~inv_s[i];
+                (* keep = "true" *) gf180mcu_fd_sc_mcu7t5v0__clkinv_1 u_inv (
+                    .I  (inv_s[i]),
+                    .ZN (inv_s[i+1])
+                );
             `endif
         end
     endgenerate
 
     // -------------------------------------------------------------------------
-    // RO 1: 31-stage NOR2 Ring Oscillator (PMOS-limited)
-    // Stage 0 gated by ~en_nor; stages 1..30 gated by ~rst_n to force NOR2 cells
+    // RO 1: 31-stage NOR2 Ring Oscillator (nor2_1, PMOS-limited)
     // -------------------------------------------------------------------------
     (* keep = "true" *) wire [STAGES-1:0] nor_s;
+    wire en_nor_n = ~en_nor;
 
     `ifndef SYNTHESIS
-        assign #3 nor_s[0] = ~(nor_s[STAGES-1] | ~en_nor);
+        assign #3 nor_s[0] = ~(nor_s[STAGES-1] | en_nor_n);
     `else
-        assign nor_s[0] = ~(nor_s[STAGES-1] | ~en_nor);
+        (* keep = "true" *) gf180mcu_fd_sc_mcu7t5v0__nor2_1 u_nor_fb (
+            .A1 (nor_s[STAGES-1]),
+            .A2 (en_nor_n),
+            .ZN (nor_s[0])
+        );
     `endif
 
     generate
@@ -51,21 +62,28 @@ module ring_osc (
             `ifndef SYNTHESIS
                 assign #3 nor_s[i+1] = ~(nor_s[i] | ~rst_n);
             `else
-                assign nor_s[i+1] = ~(nor_s[i] | ~rst_n);
+                (* keep = "true" *) gf180mcu_fd_sc_mcu7t5v0__nor2_1 u_nor (
+                    .A1 (nor_s[i]),
+                    .A2 (1'b0),
+                    .ZN (nor_s[i+1])
+                );
             `endif
         end
     endgenerate
 
     // -------------------------------------------------------------------------
-    // RO 2: 31-stage NAND2 Ring Oscillator (NMOS-limited)
-    // Stage 0 gated by en_nand; stages 1..30 gated by rst_n to force NAND2 cells
+    // RO 2: 31-stage NAND2 Ring Oscillator (nand2_1, NMOS-limited)
     // -------------------------------------------------------------------------
     (* keep = "true" *) wire [STAGES-1:0] nand_s;
 
     `ifndef SYNTHESIS
         assign #2 nand_s[0] = ~(nand_s[STAGES-1] & en_nand);
     `else
-        assign nand_s[0] = ~(nand_s[STAGES-1] & en_nand);
+        (* keep = "true" *) gf180mcu_fd_sc_mcu7t5v0__nand2_1 u_nand_fb (
+            .A1 (nand_s[STAGES-1]),
+            .A2 (en_nand),
+            .ZN (nand_s[0])
+        );
     `endif
 
     generate
@@ -73,7 +91,11 @@ module ring_osc (
             `ifndef SYNTHESIS
                 assign #2 nand_s[i+1] = ~(nand_s[i] & rst_n);
             `else
-                assign nand_s[i+1] = ~(nand_s[i] & rst_n);
+                (* keep = "true" *) gf180mcu_fd_sc_mcu7t5v0__nand2_1 u_nand (
+                    .A1 (nand_s[i]),
+                    .A2 (1'b1),
+                    .ZN (nand_s[i+1])
+                );
             `endif
         end
     endgenerate
